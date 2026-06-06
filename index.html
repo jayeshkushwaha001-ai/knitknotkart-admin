@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KnitKnotKart - Admin Control Center</title>
+    <style>
+        :root {
+            --primary: #8B5E3C;
+            --dark: #3e2723;
+            --bg: #f5efe6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--dark);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            color: #eaddcf;
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #ccc;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar button.active,
+        .sidebar button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eaddcf;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #eaddcf;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .status-tag {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-paid {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-dispatched {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login-container" style="display: block; text-align: center; margin-top: 100px;">
+        <div class="login-box"
+            style="background: rgba(255,255,255,0.9); padding: 30px; display: inline-block; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h2 style="color: #8B5E3C; font-family: sans-serif;">Admin Security Login</h2>
+            <input type="text" id="admin-username" placeholder="Username"
+                style="display:block; margin: 10px auto; padding: 10px; width: 200px; border-radius: 6px; border: 1px solid #ccc;"><br>
+            <input type="password" id="admin-password" placeholder="Password"
+                style="display:block; margin: 10px auto; padding: 10px; width: 200px; border-radius: 6px; border: 1px solid #ccc;"><br>
+            <button onclick="handleAdminLogin()"
+                style="padding: 10px 20px; background: #8B5E3C; color: white; border: none; border-radius: 6px; cursor: pointer;">Login</button>
+            <p id="login-error" style="color: red; display: none; margin-top: 10px;">Wrong Password ❌</p>
+        </div>
+    </div>
+
+    <div id="admin-main-content" style="display: none;">
+
+        <div class="sidebar">
+            <h2>KnitKnotKart Dashboard</h2>
+            <button id="tab-orders-btn" class="active" onclick="switchTab('orders')">📦 View Orders</button>
+            <button id="tab-products-btn" onclick="switchTab('products')">🛍️ Manage Products</button>
+            <button onclick="handleAdminLogout()"
+                style="background: #5d4037; color: #ffcdd2; margin-top: 30px; border-left-color: #d32f2f;">🚪
+                Logout</button>
+        </div>
+
+        <div class="main-content">
+            <div id="section-orders" class="tab-content active">
+                <div class="header">
+                    <h2>Customer Orders Log</h2>
+                    <h3 id="total-orders-count">Total Orders: 0</h3>
+                </div>
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer info</th>
+                                <th>Shipping Address</th>
+                                <th>Items Ordered</th>
+                                <th>Revenue</th>
+                                <th>Payment Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center;">Orders are loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="section-products" class="tab-content">
+                <div class="header">
+                    <h2>Product Inventory Manager</h2>
+                    <button class="btn btn-primary" onclick="showAddForm()">+ Add New Product</button>
+                </div>
+
+                <div id="product-form-card" class="card hidden">
+                    <h3 id="form-title">Add New Crochet Product</h3>
+                    <form id="product-crud-form">
+                        <input type="hidden" id="prod-id">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text" id="prod-name" required placeholder="e.g., The Y2K Starboy Belt">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="prod-desc" rows="3" required
+                                placeholder="Product's details "></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" id="prod-price" required placeholder="799">
+                        </div>
+                        <div class="form-group">
+                            <label>Product Category</label>
+                            <select id="prod-category"
+                                style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; background: white;">
+                                <option value="Flowers">Flowers 💐</option>
+                                <option value="Plushies">Plushies 🧸</option>
+                                <option value="Wearables">Wearables 🧣</option>
+                                <option value="Accessories">Accessories ✨</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Image Path / URL</label>
+                            <input type="text" id="prod-img" required placeholder="images/belt.jpg">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="save-prod-btn">Save Product</button>
+                        <button type="button" class="btn" onclick="hideProductForm()"
+                            style="background:#ccc;">Cancel</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center;">Inventory fetch is in progress</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>
